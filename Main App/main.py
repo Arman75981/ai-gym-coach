@@ -6,6 +6,7 @@ from services.auth.login_wall import render_login_wall
 from services.state.session_defaults import initial_session_defaults
 from services.config.workout_config import EXERCISE_OPTIONS
 from services.ui.style_loader import load_css, inject_local_font, inject_webrtc_styles
+from services.ui.landing_page import render_landing_page
 from services.persistence.exercise_repository import init_db
 from streamlit_webrtc import webrtc_streamer, WebRtcMode
 from services.vision.exercise_video_processor import VideoProcessorClass
@@ -29,6 +30,10 @@ def main():
     inject_local_font(os.path.join(os.getcwd(), "static", "AdobeClean.otf"), "AdobeClean")
 
     init_db()
+
+    if not st.session_state.get("entered_app", False) and st.session_state.get("user_id") is None:
+        render_landing_page()
+        return
 
     if not render_login_wall():
         return 
@@ -56,6 +61,13 @@ def main():
 
         if st.session_state.username:
             st.caption(f"👤 Login as {st.session_state.username}")
+
+        if not workout_started:
+            if st.button("← Home", key="sidebar_home_btn", width="stretch"):
+                st.session_state["entered_app"] = False
+                st.session_state["user_id"] = None
+                st.session_state["username"] = None
+                st.rerun()
 
         st.divider()
 

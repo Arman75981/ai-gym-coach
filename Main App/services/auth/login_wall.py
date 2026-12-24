@@ -6,6 +6,10 @@ def render_login_wall():
     if st.session_state.get("user_id") is not None:
         return True
     
+    if st.button("← Back to Home", key="login_back_home"):
+        st.session_state["entered_app"] = False
+        st.rerun()
+
     st.title("🏋️‍♂️ AI Real-time GYM Trainer")
     st.markdown("### Welcome! Please enter a username to start.")
 
